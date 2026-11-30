@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RewardRush</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10101a;color:white;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:20px;background:#1b1830}
+h1{margin:0;color:#b99aff}
+main{padding:16px}
+.card{background:#211e35;padding:18px;border-radius:16px;margin-bottom:15px}
+.balance{background:linear-gradient(135deg,#7545d8,#30204f);padding:25px;border-radius:20px}
+.balance h2{font-size:32px;margin:10px 0}
+button{background:#9564f5;color:white;border:0;padding:12px 15px;border-radius:10px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#211e35;justify-content:space-around;padding:10px 2px}
+nav button{background:none;padding:8px 3px;color:white;font-size:12px}
+.small{color:#b9b4cc;font-size:13px;line-height:1.5}
+.tag{display:inline-block;background:#393052;color:#d6c5ff;padding:5px 9px;border-radius:20px;font-size:11px;margin-bottom:8px}
+.status{color:#b99aff;font-size:12px}
+.positive{color:#8ee6b1}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #39334f}
+.task-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.empty{text-align:center;padding:22px;color:#b9b4cc}
+.notice{border:1px solid #554476}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎮 RewardRush</h1>
+<p class="small">Earn points. Redeem rewards. Play more.</p>
+</header>
+
+<main id="app"></main>
+
+<nav>
+<button onclick="show('home')">🏠<br>Home</button>
+<button onclick="show('earn')">🎯<br>Earn</button>
+<button onclick="show('wallet')">👛<br>Wallet</button>
+<button onclick="show('redeem')">🎁<br>Redeem</button>
+<button onclick="show('history')">📜<br>History</button>
+</nav>
+
+<script>
+let points=Number(localStorage.getItem("rr_points")||0);
+let completed=JSON.parse(localStorage.getItem("rr_done")||"[]");
+let history=JSON.parse(localStorage.getItem("rr_history")||"[]");
+
+function today(){
+ return new Date().toLocaleDateString("en-CA");
+}
+
+function claimKey(id){
+ return "rr_claim_"+today()+"_"+id;
+}
+
+function isClaimed(id){
+ return localStorage.getItem(claimKey(id))==="yes";
+}
+
+function save(){
+ localStorage.setItem("rr_points",points);
+ localStorage.setItem("rr_done",JSON.stringify(completed));
+ localStorage.setItem("rr_history",JSON.stringify(history));
+}
+
+function claim(id,value,name){
+ if(isClaimed(id))return;
+
+ localStorage.setItem(claimKey(id),"yes");
+ points+=value;
+
+ history.unshift({
+  name:name,
+  points:value,
+  date:new Date().toLocaleString(),
+  status:"Demo credited"
+ });
+
+ save();
+ alert("You earned "+value+" demo points!");
+ show("earn");
+}
+
+function takeQuiz(){
+ const answer=prompt(
+  "Gaming quiz: What does XP usually mean in a game?\n\nA. Experience points\nB. Extra players\nC. Exit power"
+ );
+
+ if(answer===null)return;
+
+ if(answer.trim().toLowerCase()==="a" ||
+    answer.trim().toLowerCase()==="experience points"){
+  claim("quiz",30,"Daily gaming quiz");
+ }else{
+  alert("Not quite! Try again when you're ready.");
+ }
+}
+
+function coming(category){
+ alert(category+" will become available after we connect an approved partner. No real earnings are being claimed yet.");
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,function(char){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
+ });
+}
+
+function show(page){
+ const app=document.getElementById("app");
+
+ if(page==="home"){
+ app.innerHTML=`
+ <div class="balance">
+ <p>YOUR POINTS BALANCE</p>
+ <h2>${points} pts</h2>
+ <p>Build towards your planned ₹400 reward goal.</p>
+ </div>
+
+ <div class="card">
+ <h3>🎯 Daily earning activities</h3>
+ <p class="small">New daily activities become available each day.</p>
+ <button onclick="show('earn')">Explore tasks</button>
+ </div>
+
+ <div class="card">
+ <h3>🌟 Partner opportunities</h3>
+ <p class="small">Surveys, offers and referrals will appear when partners are connected.</p>
+ <button onclick="show('earn')">Explore opportunities</button>
+ </div>
+
+ <div class="card">
+ <h3>🎁 Reward target</h3>
+ <h2>₹400–₹500</h2>
+ <p class="small">Planned target only. Real redemption depends on available funding and supplier costs.</p>
+ <button onclick="show('redeem')">View rewards</button>
+ </div>
+
+ <div class="card">
+ <h3>📜 Recent activity</h3>
+ <p class="small">${history.length} recorded activities</p>
+ <button onclick="show('history')">View history</button>
+ </div>`;
+ }
+
+ if(page==="earn"){
+ const dailyTasks=[
+  {id:"checkin",name:"Daily check-in",desc:"Visit RewardRush every day.",value:20,action:"claim('checkin',20,'Daily check-in')",icon:"🌅"},
+  {id:"quiz",name:"Gaming quiz",desc:"Answer a gaming knowledge question.",value:30,action:"takeQuiz()",icon:"🧠"},
+  {id:"mission",name:"Daily game mission",desc:"Complete this sample gaming mission.",value:50,action:"claim('mission',50,'Daily game mission')",icon:"⚔️"}
+ ];
+
+ let dailyHTML=dailyTasks.map(t=>`
+ <div class="card">
+  <div class="task-head">
+   <h3>${t.icon} ${t.name}</h3>
+   <span class="tag">+${t.value} pts</span>
+  </div>
+  <p class="small">${t.desc}</p>
+  <button ${isClaimed(t.id)?"disabled":""}
+   onclick="${t.action}">
+   ${isClaimed(t.id)?"Completed today":"Start activity"}
+  </button>
+ </div>
+ `).join("");
+
+ app.innerHTML=`
+ <h2>🎯 Earn points</h2>
+ <p class="small">Daily tasks reset on the next calendar day.</p>
+ <h3>🌞 Daily activities</h3>
+ ${dailyHTML}
+
+ <h3>🚀 Partner earning opportunities</h3>
+ <p class="small">These categories can contain many tasks as partner inventory becomes available.</p>
+
+ <div class="card">
+  <h3>📋 Paid surveys</h3>
+  <p class="small">Answer eligible surveys from approved providers.</p>
+  <span class="tag">Partner connection required</span><br>
+  <button onclick="coming('Paid surveys')">Coming soon</button>
+ </div>
+
+ <div class="card">
+  <h3>📢 Sponsored offers</h3>
+  <p class="small">Discover eligible sponsored activities and offers.</p>
+  <span class="tag">Partner connection required</span><br>
+  <button onclick="coming('Sponsored offers')">Coming soon</button>
+ </div>
+
+ <div class="card">
+  <h3>👥 Referral rewards</h3>
+  <p class="small">Invite friends. Rewards will require verified qualifying referrals.</p>
+  <span class="tag">Verification required</span><br>
+  <button onclick="coming('Referral rewards')">Coming soon</button>
+ </div>
+
+ <div class="card notice">
+  <h3>♾️ More tasks, every day</h3>
+  <p class="small">The number of partner tasks won't have a fixed app limit. Actual availability depends on providers, eligibility and campaign limits.</p>
+ </div>
+
+ <p class="small">Daily points above are demo points, not cash. Partner tasks are not live yet.</p>`;
+ }
+
+ if(page==="wallet"){
+ app.innerHTML=`
+ <h2>👛 My Wallet</h2>
+ <div class="balance">
+ <p>AVAILABLE DEMO POINTS</p>
+ <h2>${points} pts</h2>
+ </div>
+ <div class="card">
+ <h3>Redemption target</h3>
+ <h2>₹400–₹500</h2>
+ <p class="small">The point-to-rupee conversion will be decided after revenue and reward costs are known.</p>
+ </div>
+ <div class="card">
+ <h3>Activity records</h3>
+ <p class="small">${history.length} activities recorded</p>
+ <button onclick="show('history')">View history</button>
+ </div>`;
+ }
+
+ if(page==="redeem"){
+ app.innerHTML=`
+ <h2>🎁 Redeem rewards</h2>
+ <div class="card">
+ <h3>💎 MOBA Legends</h3>
+ <p class="small">Diamond recharge</p>
+ <button onclick="coming('MOBA Legends recharge')">Coming soon</button>
+ </div>
+ <div class="card">
+ <h3>🔥 Free Fire</h3>
+ <p class="small">Diamond recharge</p>
+ <button onclick="coming('Free Fire recharge')">Coming soon</button>
+ </div>
+ <div class="card">
+ <h3>🎁 Google Play</h3>
+ <p class="small">Gift vouchers</p>
+ <button onclick="coming('Google Play vouchers')">Coming soon</button>
+ </div>
+ <div class="card">
+ <h3>⏳ Pending rewards</h3>
+ <p class="small">No redemption requests yet.</p>
+ <p class="small">Real rewards require authorized suppliers and funded inventory.</p>
+ </div>`;
+ }
+
+ if(page==="history"){
+ const rows=history.map(item=>`
+ <div class="history-row">
+  <div>
+   <strong>${escapeHTML(item.name)}</strong>
+   <p class="small">${escapeHTML(item.date)}</p>
+   <span class="status">${escapeHTML(item.status)}</span>
+  </div>
+  <strong class="positive">+${Number(item.points)||0} pts</strong>
+ </div>
+ `).join("");
+
+ app.innerHTML=`
+ <h2>📜 Activity History</h2>
+ <div class="balance">
+ <p>AVAILABLE DEMO POINTS</p>
+ <h2>${points} pts</h2>
+ <p>${history.length} recorded activities</p>
+ </div>
+ <div class="card">
+ <h3>Completed activities</h3>
+ ${rows||'<div class="empty">No activities yet. Start earning!</div>'}
+ </div>
+ <div class="card">
+ <h3>⏳ Pending rewards</h3>
+ <p class="small">No redemption requests yet.</p>
+ </div>
+ <p class="small">These records are stored on this browser. They are not verified earnings.</p>`;
+ }
+}
+
+function coming(category){
+ alert(category+" is not connected yet. We'll activate it after setting up the necessary provider.");
+}
+
+async function remind(){
+ if(!("Notification" in window)){
+  alert("Notifications are not supported in this browser.");
+  return;
+ }
+ const permission=await Notification.requestPermission();
+ if(permission==="granted"){
+  alert("Notifications permission granted. A scheduled reminder still needs to be configured.");
+ }
+}
+
+show("home");
+</script>
+</body>
+</html>
