@@ -11,8 +11,8 @@ body{margin:0;font-family:Arial,sans-serif;background:#100b1c;color:white}
 header{padding:20px;background:#1c1230;text-align:center}
 header h1{color:#b98aff;margin:0}
 header p{color:#c9b9dc;margin-bottom:0}
-.container{max-width:650px;margin:auto;padding:16px;padding-bottom:100px}
-.card{background:#211735;padding:18px;border-radius:14px;margin-bottom:15px}
+.container{max-width:650px;margin:auto;padding:16px;padding-bottom:110px}
+.card{background:#211735;padding:18px;border-radius:14px;margin-bottom:15px;overflow-wrap:anywhere}
 .card h3{margin-top:0;color:#c6a1ff}
 .points{font-size:34px;font-weight:bold;color:#c6a1ff}
 button{border:0;padding:12px 16px;border-radius:9px;background:#9259e8;color:white;font-weight:bold;cursor:pointer}
@@ -20,8 +20,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .full{width:100%;margin-top:10px}
 .secondary{background:#44315e}
 .small{font-size:12px;color:#b9a9cc}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#1c1230;padding:10px 2px;border-top:1px solid #44315e;z-index:10}
-nav button{background:transparent;padding:9px 4px;font-size:10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;flex-wrap:wrap;background:#1c1230;padding:7px 2px;border-top:1px solid #44315e;z-index:10}
+nav button{background:transparent;padding:8px 4px;font-size:10px}
 nav button.active{color:#c6a1ff;background:#35234e}
 .page{display:none}
 .page.active{display:block}
@@ -38,10 +38,13 @@ input{display:block;width:100%;padding:13px;margin:12px 0;border:1px solid #5741
 .code{font-size:22px;letter-spacing:2px;color:#c6a1ff;font-weight:bold;overflow-wrap:anywhere}
 .reward-tag{font-size:12px;color:#ffd58a}
 a{color:#c6a1ff}
+.admin-table{width:100%;border-collapse:collapse;font-size:12px}
+.admin-table th,.admin-table td{padding:9px 5px;text-align:left;border-bottom:1px solid #44315e;overflow-wrap:anywhere}
+.admin-table th{color:#c6a1ff}
+.table-wrap{overflow-x:auto}
 </style>
 </head>
 <body>
-
 <header>
 <h1>RewardRush</h1>
 <p>Play • Complete • Earn</p>
@@ -57,19 +60,16 @@ a{color:#c6a1ff}
 <p class="small">Reward points are not cash. Redemptions are not yet enabled.</p>
 <button class="full secondary" onclick="logout()">Logout</button>
 </div>
-
 <div class="card">
 <h3>Daily Check-in</h3>
 <p>Visit every day and collect 20 points.</p>
 <button class="full" id="checkinButton" onclick="claimReward('Daily Check-in')">Claim +20 Points</button>
 </div>
-
 <div class="card">
 <h3>Start earning</h3>
 <p>Complete available activities to collect points.</p>
 <button class="full" onclick="showPage('earn')">Explore Activities</button>
 </div>
-
 <div class="card">
 <h3>Invite friends</h3>
 <p>Share RewardRush with your friends.</p>
@@ -79,7 +79,6 @@ a{color:#c6a1ff}
 
 <section id="earn" class="page">
 <h2>Earn Points</h2>
-
 <div class="card">
 <h3>Gaming Quiz</h3>
 <p>Which company makes the PlayStation?</p>
@@ -88,26 +87,22 @@ a{color:#c6a1ff}
 <button class="full secondary" onclick="answerQuiz('Nintendo')">Nintendo</button>
 <p id="quizMessage" class="small"></p>
 </div>
-
 <div class="card">
 <h3>Daily Mission</h3>
 <p>Complete today's simple mission.</p>
 <p class="small">Reward: 50 points</p>
 <button class="full" id="missionButton" onclick="claimReward('Daily Mission')">Complete Mission +50</button>
 </div>
-
 <div class="card">
 <h3>Surveys</h3>
 <p>Earn through approved survey partners.</p>
 <button class="full secondary" onclick="comingSoon()">Coming Soon</button>
 </div>
-
 <div class="card">
 <h3>Sponsored Offers</h3>
 <p>Earn through verified partner offers.</p>
 <button class="full secondary" onclick="comingSoon()">Coming Soon</button>
 </div>
-
 <div class="card">
 <h3>Referrals</h3>
 <p>Invite friends and track eligible referral commissions.</p>
@@ -131,7 +126,6 @@ a{color:#c6a1ff}
 
 <section id="referrals" class="page">
 <h2>Referrals & Creator Earnings</h2>
-
 <div class="card">
 <h3>Your Referral Code</h3>
 <div class="code" id="referralCode">Loading...</div>
@@ -139,7 +133,6 @@ a{color:#c6a1ff}
 <button class="full" onclick="copyReferralCode()">Copy Referral Code</button>
 <button class="full secondary" onclick="shareReferral()">Share Invitation Link</button>
 </div>
-
 <div class="card">
 <h3>Your Referral Statistics</h3>
 <p>People invited</p>
@@ -150,14 +143,10 @@ a{color:#c6a1ff}
 <div class="stat" id="pendingCommission">₹0.00</div>
 <button class="full secondary" onclick="loadReferralData()">Refresh Statistics</button>
 </div>
-
 <div class="card">
 <h3>Commission History</h3>
-<div id="commissionHistory">
-<p class="small">No commission records yet.</p>
+<div id="commissionHistory"><p class="small">No commission records yet.</p></div>
 </div>
-</div>
-
 <div class="card">
 <p class="small">Creator commissions depend on genuine, verified partner conversions. Referral registrations alone do not generate money. Commission rates and payouts depend on partner agreements.</p>
 </div>
@@ -165,7 +154,6 @@ a{color:#c6a1ff}
 
 <section id="redeem" class="page">
 <h2>Redeem Rewards</h2>
-
 <div class="card">
 <h3>Gaming Rewards</h3>
 <p>MOBA Legends Diamonds</p>
@@ -174,13 +162,11 @@ a{color:#c6a1ff}
 <p>Free Fire Diamonds</p>
 <p class="reward-tag">Coming Soon</p>
 </div>
-
 <div class="card">
 <h3>Google Play</h3>
 <p>Google Play Gift Vouchers</p>
 <p class="reward-tag">Coming Soon</p>
 </div>
-
 <div class="card">
 <h3>AI & ChatGPT Subscriptions</h3>
 <p>ChatGPT Go</p>
@@ -191,9 +177,8 @@ a{color:#c6a1ff}
 <hr>
 <p>ChatGPT Pro</p>
 <p class="reward-tag">Coming Soon</p>
-<p class="small">Subscription rewards will require an authorized purchase or redemption arrangement. Never share your ChatGPT password.</p>
+<p class="small">Subscription rewards require an authorized purchase or redemption arrangement. Never share your ChatGPT password.</p>
 </div>
-
 <div class="card">
 <h3>More rewards coming</h3>
 <p>We plan to expand the reward catalogue as partnerships become available.</p>
@@ -208,6 +193,41 @@ a{color:#c6a1ff}
 </div>
 </section>
 
+<!-- ADMIN DASHBOARD -->
+<section id="admin" class="page">
+<h2>Admin Dashboard</h2>
+<div class="card">
+<h3>Administrator Access</h3>
+<p class="small">Private RewardRush management dashboard.</p>
+<button class="full secondary" onclick="loadAdminDashboard()">Refresh Dashboard</button>
+<p id="adminMessage" class="small"></p>
+</div>
+<div class="card">
+<h3>Users Overview</h3>
+<p>Users loaded (latest 100)</p>
+<div class="stat" id="adminUserCount">0</div>
+<p>Points in listed users</p>
+<div class="stat" id="adminPointsTotal">0</div>
+</div>
+<div class="card">
+<h3>Registered Users</h3>
+<div id="adminUsers" class="table-wrap">Loading...</div>
+</div>
+<div class="card">
+<h3>Latest Transactions</h3>
+<div id="adminTransactions" class="table-wrap">Loading...</div>
+</div>
+<div class="card">
+<h3>Creator Commissions</h3>
+<div id="adminCommissions" class="table-wrap">Loading...</div>
+</div>
+<div class="card">
+<h3>Reward Claims</h3>
+<div id="adminClaims" class="table-wrap">Loading...</div>
+</div>
+<p class="small">Admin dashboard is read-only. It does not modify balances or approve payments.</p>
+</section>
+
 </div>
 
 <nav>
@@ -217,18 +237,17 @@ a{color:#c6a1ff}
 <button onclick="showPage('referrals',this)">Invite</button>
 <button onclick="showPage('redeem',this)">Redeem</button>
 <button onclick="showPage('history',this)">History</button>
+<button id="adminNavButton" style="display:none" onclick="showPage('admin',this)">Admin</button>
 </nav>
 
 <div id="authScreen">
 <div class="auth-panel">
 <h2>RewardRush</h2>
 <p id="authHeading">Welcome back!</p>
-
 <input id="authUsername" type="text" placeholder="Username" style="display:none">
 <input id="authEmail" type="email" placeholder="Email address">
 <input id="authPassword" type="password" placeholder="Password">
 <input id="authReferral" type="text" placeholder="Referral code (optional)" style="display:none">
-
 <button class="full" id="authSubmit">Login</button>
 <button class="full secondary" id="authToggle">Create an account</button>
 <button class="full secondary" id="forgotPassword">Forgot password?</button>
@@ -240,31 +259,20 @@ a{color:#c6a1ff}
 <script>
 "use strict";
 
-// =====================================
-// SUPABASE CONNECTION
-// =====================================
-
 const SUPABASE_URL = "https://dxnguohrgcklvnjrkqti.supabase.co";
 const SUPABASE_KEY = "sb_publishable_bgxRBEYQL5Pjhhaa79lXrg_fcnFv1rk";
 
 let supabaseClient = null;
-
 if (window.supabase) {
-  supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+  supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 }
-
-// =====================================
-// APP STATE
-// =====================================
 
 let currentUser = null;
 let points = 0;
 let history = [];
 let referralCode = "";
 let registering = false;
+let isAdmin = false;
 
 const authScreen = document.getElementById("authScreen");
 const authEmail = document.getElementById("authEmail");
@@ -277,14 +285,8 @@ const authHeading = document.getElementById("authHeading");
 const authMessage = document.getElementById("authMessage");
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function(char) {
-    return {
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#39;"
-    }[char];
+  return String(value ?? "").replace(/[&<>"']/g,function(char) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
   });
 }
 
@@ -296,29 +298,23 @@ function showMessage(message) {
   alert(message);
 }
 
-// =====================================
-// NAVIGATION
-// =====================================
+function showPage(page,button) {
+  if (page === "admin" && !isAdmin) {
+    showMessage("Administrator access required.");
+    return;
+  }
 
-function showPage(page, button) {
-  document.querySelectorAll(".page").forEach(item => {
-    item.classList.remove("active");
-  });
+  document.querySelectorAll(".page").forEach(item => item.classList.remove("active"));
+  const target = document.getElementById(page);
+  if (!target) return;
+  target.classList.add("active");
 
-  document.getElementById(page).classList.add("active");
-
-  document.querySelectorAll("nav button").forEach(item => {
-    item.classList.remove("active");
-  });
-
+  document.querySelectorAll("nav button").forEach(item => item.classList.remove("active"));
   if (button) button.classList.add("active");
 
   if (page === "referrals") loadReferralData();
+  if (page === "admin") loadAdminDashboard();
 }
-
-// =====================================
-// CLOUD WALLET
-// =====================================
 
 async function loadData() {
   if (!currentUser) return;
@@ -326,8 +322,8 @@ async function loadData() {
   try {
     const profileResult = await supabaseClient
       .from("profiles")
-      .select("points, username, referral_code")
-      .eq("id", currentUser.id)
+      .select("points,username,referral_code")
+      .eq("id",currentUser.id)
       .single();
 
     if (profileResult.error) throw profileResult.error;
@@ -335,25 +331,21 @@ async function loadData() {
     points = Number(profileResult.data.points || 0);
     referralCode = profileResult.data.referral_code || "";
 
-    const username = profileResult.data.username || currentUser.email;
-
     document.getElementById("welcomeUser").textContent =
-      "Welcome, " + username;
+      "Welcome, " + (profileResult.data.username || currentUser.email);
 
     document.getElementById("referralCode").textContent =
       referralCode || "Not available";
 
     const historyResult = await supabaseClient
       .from("transactions")
-      .select("activity, points, created_at")
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: false })
+      .select("activity,points,created_at")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false})
       .limit(100);
 
     if (historyResult.error) throw historyResult.error;
-
     history = historyResult.data || [];
-
     updateDisplay();
   } catch(error) {
     console.error(error);
@@ -366,28 +358,22 @@ function updateDisplay() {
   document.getElementById("walletPoints").textContent = points;
 
   const list = document.getElementById("historyList");
-
   if (!history.length) {
     list.innerHTML = '<p class="small">No activities completed yet.</p>';
   } else {
-    list.innerHTML = history.map(item => {
-      const date = new Date(item.created_at).toLocaleString();
-
-      return `
-        <div class="history-item">
-          <strong>${escapeHTML(item.activity)}</strong>
-          <span class="green"> +${Number(item.points)} points</span>
-          <div class="small">${escapeHTML(date)}</div>
-        </div>`;
-    }).join("");
+    list.innerHTML = history.map(item => `
+      <div class="history-item">
+        <strong>${escapeHTML(item.activity)}</strong>
+        <span class="green"> +${Number(item.points)} points</span>
+        <div class="small">${escapeHTML(new Date(item.created_at).toLocaleString())}</div>
+      </div>
+    `).join("");
   }
-
   updateDailyButtons();
 }
 
 function updateDailyButtons() {
   const today = new Date().toISOString().slice(0,10);
-
   const claimed = activity => history.some(item =>
     item.activity === activity &&
     String(item.created_at).slice(0,10) === today
@@ -397,67 +383,51 @@ function updateDailyButtons() {
   const mission = document.getElementById("missionButton");
 
   checkin.disabled = claimed("Daily Check-in");
-  checkin.textContent = checkin.disabled
-    ? "Already Claimed Today"
-    : "Claim +20 Points";
+  checkin.textContent = checkin.disabled ? "Already Claimed Today" : "Claim +20 Points";
 
   mission.disabled = claimed("Daily Mission");
-  mission.textContent = mission.disabled
-    ? "Mission Completed Today"
-    : "Complete Mission +50";
+  mission.textContent = mission.disabled ? "Mission Completed Today" : "Complete Mission +50";
 }
 
 function alreadyClaimed(activity) {
   const today = new Date().toISOString().slice(0,10);
-
   return history.some(item =>
     item.activity === activity &&
     String(item.created_at).slice(0,10) === today
   );
 }
 
-// =====================================
-// CLAIM REWARDS THROUGH SECURE DATABASE
-// =====================================
-
-async function claimReward(activity, answer = null) {
+async function claimReward(activity,answer=null) {
   if (!currentUser) {
     showMessage("Please log in first.");
-    return;
+    return false;
   }
 
   if (alreadyClaimed(activity)) {
     showMessage("You have already claimed this reward today.");
-    return;
+    return false;
   }
 
   const buttons = [
     document.getElementById("checkinButton"),
     document.getElementById("missionButton")
   ];
-
   buttons.forEach(button => button.disabled = true);
 
+  let success = false;
+
   try {
-    const { data, error } = await supabaseClient.rpc(
-      "claim_reward",
-      {
-        p_activity: activity,
-        p_answer: answer
-      }
-    );
+    const {data,error} = await supabaseClient.rpc("claim_reward",{
+      p_activity:activity,
+      p_answer:answer
+    });
 
     if (error) throw error;
+    if (!data || !data.success) throw new Error("Reward could not be confirmed.");
 
-    if (data && data.success) {
-      await loadData();
-      showMessage(
-        "Congratulations! You earned " +
-        data.points_awarded + " points."
-      );
-    } else {
-      throw new Error("The reward could not be confirmed.");
-    }
+    await loadData();
+    showMessage("Congratulations! You earned " + data.points_awarded + " points.");
+    success = true;
   } catch(error) {
     showMessage(error.message);
     await loadData();
@@ -465,11 +435,9 @@ async function claimReward(activity, answer = null) {
     buttons.forEach(button => button.disabled = false);
     updateDailyButtons();
   }
-}
 
-// =====================================
-// GAMING QUIZ
-// =====================================
+  return success;
+}
 
 async function answerQuiz(answer) {
   const message = document.getElementById("quizMessage");
@@ -485,20 +453,15 @@ async function answerQuiz(answer) {
   }
 
   message.textContent = "Correct answer! Processing your reward...";
-
-  await claimReward("Gaming Quiz", answer);
-  message.textContent = "Your quiz result has been processed.";
+  const success = await claimReward("Gaming Quiz",answer);
+  message.textContent = success
+    ? "Your quiz reward was successfully credited."
+    : "Your quiz reward was not credited. Please check and try again.";
 }
-
-// =====================================
-// REFERRALS AND CREATOR COMMISSIONS
-// =====================================
 
 function getReferralLink() {
   if (!referralCode) return "";
-
-  return window.location.origin +
-    window.location.pathname +
+  return window.location.origin + window.location.pathname +
     "?ref=" + encodeURIComponent(referralCode);
 }
 
@@ -507,7 +470,6 @@ async function copyReferralCode() {
     showMessage("Your referral code is not available yet.");
     return;
   }
-
   try {
     await navigator.clipboard.writeText(referralCode);
     showMessage("Referral code copied!");
@@ -518,29 +480,24 @@ async function copyReferralCode() {
 
 async function shareReferral() {
   const link = getReferralLink();
-
   if (!link) {
     showMessage("Your referral link is not available yet.");
     return;
   }
 
-  const shareData = {
-    title: "Join RewardRush",
-    text: "Join me on RewardRush!",
-    url: link
-  };
-
   try {
     if (navigator.share) {
-      await navigator.share(shareData);
+      await navigator.share({
+        title:"Join RewardRush",
+        text:"Join me on RewardRush!",
+        url:link
+      });
     } else {
       await navigator.clipboard.writeText(link);
       showMessage("Invitation link copied!");
     }
   } catch(error) {
-    if (error.name !== "AbortError") {
-      showMessage("Your invitation link: " + link);
-    }
+    if (error.name !== "AbortError") showMessage("Your invitation link: " + link);
   }
 }
 
@@ -548,53 +505,38 @@ async function loadReferralData() {
   if (!currentUser) return;
 
   try {
-    const { data, error } = await supabaseClient.rpc(
-      "get_referral_stats"
-    );
-
+    const {data,error} = await supabaseClient.rpc("get_referral_stats");
     if (error) throw error;
 
     const stats = Array.isArray(data) ? data[0] : data;
-
     if (stats) {
       referralCode = stats.referral_code || referralCode;
-
-      document.getElementById("referralCode").textContent =
-        referralCode || "Not available";
-
-      document.getElementById("referralCount").textContent =
-        Number(stats.referral_count || 0);
-
+      document.getElementById("referralCode").textContent = referralCode || "Not available";
+      document.getElementById("referralCount").textContent = Number(stats.referral_count || 0);
       document.getElementById("approvedCommission").textContent =
         "₹" + Number(stats.approved_commission || 0).toFixed(2);
-
       document.getElementById("pendingCommission").textContent =
         "₹" + Number(stats.pending_commission || 0).toFixed(2);
     }
 
     const result = await supabaseClient
       .from("referral_commissions")
-      .select("partner_name, commission_amount, status, created_at")
-      .eq("referrer_user_id", currentUser.id)
-      .order("created_at", { ascending: false })
+      .select("partner_name,commission_amount,status,created_at")
+      .eq("referrer_user_id",currentUser.id)
+      .order("created_at",{ascending:false})
       .limit(50);
 
     if (result.error) throw result.error;
 
-    const historyBox = document.getElementById("commissionHistory");
-
+    const box = document.getElementById("commissionHistory");
     if (!result.data || !result.data.length) {
-      historyBox.innerHTML =
-        '<p class="small">No commission records yet. Verified partner activity will appear here when available.</p>';
+      box.innerHTML = '<p class="small">No commission records yet. Verified partner activity will appear here when available.</p>';
     } else {
-      historyBox.innerHTML = result.data.map(item => `
+      box.innerHTML = result.data.map(item => `
         <div class="history-item">
           <strong>${escapeHTML(item.partner_name)}</strong>
           <div>₹${Number(item.commission_amount).toFixed(2)}</div>
-          <div class="small">
-            ${escapeHTML(item.status)} •
-            ${escapeHTML(new Date(item.created_at).toLocaleDateString())}
-          </div>
+          <div class="small">${escapeHTML(item.status)} • ${escapeHTML(new Date(item.created_at).toLocaleDateString())}</div>
         </div>
       `).join("");
     }
@@ -605,34 +547,149 @@ async function loadReferralData() {
 }
 
 // =====================================
+// ADMIN ACCESS AND DASHBOARD
+// =====================================
+
+async function checkAdminAccess() {
+  const adminButton = document.getElementById("adminNavButton");
+  isAdmin = false;
+  adminButton.style.display = "none";
+
+  if (!currentUser) return;
+
+  try {
+    const {data,error} = await supabaseClient.rpc("is_admin");
+    if (error) throw error;
+
+    isAdmin = data === true;
+    adminButton.style.display = isAdmin ? "inline-block" : "none";
+  } catch(error) {
+    console.error("Admin check failed:",error);
+  }
+}
+
+function makeTable(headers,rows) {
+  if (!rows || !rows.length) return '<p class="small">No records found.</p>';
+
+  return '<table class="admin-table"><thead><tr>' +
+    headers.map(h => '<th>' + escapeHTML(h) + '</th>').join("") +
+    '</tr></thead><tbody>' +
+    rows.map(row => '<tr>' +
+      row.map(cell => '<td>' + escapeHTML(cell) + '</td>').join("") +
+      '</tr>').join("") +
+    '</tbody></table>';
+}
+
+async function loadAdminDashboard() {
+  if (!currentUser || !isAdmin) {
+    showMessage("Administrator access required.");
+    return;
+  }
+
+  const message = document.getElementById("adminMessage");
+  message.textContent = "Loading dashboard...";
+
+  try {
+    // Verify administrator status again on the server.
+    const check = await supabaseClient.rpc("is_admin");
+    if (check.error) throw check.error;
+    if (check.data !== true) {
+      isAdmin = false;
+      document.getElementById("adminNavButton").style.display = "none";
+      showPage("home");
+      throw new Error("Administrator access denied.");
+    }
+
+    const [users,transactions,commissions,claims] = await Promise.all([
+      supabaseClient.from("profiles")
+        .select("id,username,points,referral_code,referred_by,created_at")
+        .order("created_at",{ascending:false}).limit(100),
+
+      supabaseClient.from("transactions")
+        .select("user_id,activity,points,created_at")
+        .order("created_at",{ascending:false}).limit(100),
+
+      supabaseClient.from("referral_commissions")
+        .select("referrer_user_id,referred_user_id,partner_name,commission_amount,status,created_at")
+        .order("created_at",{ascending:false}).limit(100),
+
+      supabaseClient.from("reward_claims")
+        .select("user_id,activity,claim_date,created_at")
+        .order("created_at",{ascending:false}).limit(100)
+    ]);
+
+    if (users.error) throw users.error;
+    if (transactions.error) throw transactions.error;
+    if (commissions.error) throw commissions.error;
+    if (claims.error) throw claims.error;
+
+    const userRows = users.data || [];
+    document.getElementById("adminUserCount").textContent = userRows.length;
+    document.getElementById("adminPointsTotal").textContent =
+      userRows.reduce((sum,user) => sum + Number(user.points || 0),0);
+
+    document.getElementById("adminUsers").innerHTML = makeTable(
+      ["Username","Points","Referral Code","User ID"],
+      userRows.map(user => [
+        user.username || "No username",
+        user.points,
+        user.referral_code || "—",
+        user.id
+      ])
+    );
+
+    document.getElementById("adminTransactions").innerHTML = makeTable(
+      ["Activity","Points","User ID","Date"],
+      (transactions.data || []).map(item => [
+        item.activity,item.points,item.user_id,
+        new Date(item.created_at).toLocaleString()
+      ])
+    );
+
+    document.getElementById("adminCommissions").innerHTML = makeTable(
+      ["Partner","Commission","Status","Referrer ID"],
+      (commissions.data || []).map(item => [
+        item.partner_name,
+        "₹" + Number(item.commission_amount).toFixed(2),
+        item.status,
+        item.referrer_user_id
+      ])
+    );
+
+    document.getElementById("adminClaims").innerHTML = makeTable(
+      ["Activity","Claim Date","User ID"],
+      (claims.data || []).map(item => [
+        item.activity,item.claim_date,item.user_id
+      ])
+    );
+
+    message.textContent =
+      "Dashboard refreshed. Showing up to 100 latest records in each list.";
+  } catch(error) {
+    console.error(error);
+    message.textContent = "Dashboard error: " + error.message;
+  }
+}
+
+// =====================================
 // AUTHENTICATION
 // =====================================
 
 function updateAuthMode() {
-  authHeading.textContent = registering
-    ? "Create your account"
-    : "Welcome back!";
-
-  authSubmit.textContent = registering
-    ? "Create account"
-    : "Login";
-
-  authToggle.textContent = registering
-    ? "Already registered? Login"
-    : "Create an account";
-
+  authHeading.textContent = registering ? "Create your account" : "Welcome back!";
+  authSubmit.textContent = registering ? "Create account" : "Login";
+  authToggle.textContent = registering ? "Already registered? Login" : "Create an account";
   authUsername.style.display = registering ? "block" : "none";
   authReferral.style.display = registering ? "block" : "none";
-
   showAuthMessage("");
 }
 
-authToggle.addEventListener("click", function() {
+authToggle.addEventListener("click",function() {
   registering = !registering;
   updateAuthMode();
 });
 
-authSubmit.addEventListener("click", async function() {
+authSubmit.addEventListener("click",async function() {
   if (!supabaseClient) {
     showAuthMessage("Supabase could not load. Refresh and try again.");
     return;
@@ -647,12 +704,10 @@ authSubmit.addEventListener("click", async function() {
     showAuthMessage("Enter your email and password.");
     return;
   }
-
   if (password.length < 6) {
     showAuthMessage("Password must be at least 6 characters.");
     return;
   }
-
   if (registering && !username) {
     showAuthMessage("Please choose a username.");
     return;
@@ -663,36 +718,22 @@ authSubmit.addEventListener("click", async function() {
 
   try {
     if (registering) {
-      const { data, error } = await supabaseClient.auth.signUp({
+      const {data,error} = await supabaseClient.auth.signUp({
         email,
         password,
-        options: {
-          data: {
-            username: username,
-            referral_code: code || null
-          },
-          emailRedirectTo:
-            "https://lemesis2002-art.github.io/RewardRush/"
+        options:{
+          data:{username:username,referral_code:code || null},
+          emailRedirectTo:"https://lemesis2002-art.github.io/RewardRush/"
         }
       });
 
       if (error) throw error;
-
-      if (data.session) {
-        showAuthMessage("Account created successfully!");
-      } else {
-        showAuthMessage(
-          "Account created. Check your email to confirm your account."
-        );
-      }
+      showAuthMessage(data.session
+        ? "Account created successfully!"
+        : "Account created. Check your email to confirm your account.");
     } else {
-      const { error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
-
+      const {error} = await supabaseClient.auth.signInWithPassword({email,password});
       if (error) throw error;
-
       showAuthMessage("Login successful!");
     }
   } catch(error) {
@@ -702,53 +743,37 @@ authSubmit.addEventListener("click", async function() {
   }
 });
 
-// =====================================
-// PASSWORD RESET
-// =====================================
-
-document.getElementById("forgotPassword")
-.addEventListener("click", async function() {
+document.getElementById("forgotPassword").addEventListener("click",async function() {
   if (!supabaseClient) {
     showAuthMessage("Supabase is not connected.");
     return;
   }
 
   const email = authEmail.value.trim();
-
   if (!email) {
     showAuthMessage("Enter your email address first.");
     return;
   }
 
   try {
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(
-      email,
-      {
-        redirectTo:
-          "https://lemesis2002-art.github.io/RewardRush/"
-      }
-    );
-
+    const {error} = await supabaseClient.auth.resetPasswordForEmail(email,{
+      redirectTo:"https://lemesis2002-art.github.io/RewardRush/"
+    });
     if (error) throw error;
-
     showAuthMessage("Password reset email requested. Check your inbox.");
   } catch(error) {
     showAuthMessage(error.message);
   }
 });
 
-// =====================================
-// LOGOUT
-// =====================================
-
 async function logout() {
   if (!supabaseClient) return;
+  const {error} = await supabaseClient.auth.signOut();
+  if (error) showMessage(error.message);
+}
 
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    showMessage(error.message);
-  }
+function comingSoon() {
+  showMessage("This feature is coming soon!");
 }
 
 // =====================================
@@ -772,8 +797,7 @@ async function initializeApp() {
     authReferral.value = incomingReferral.toUpperCase();
   }
 
-  const { data, error } = await supabaseClient.auth.getSession();
-
+  const {data,error} = await supabaseClient.auth.getSession();
   if (error) {
     showAuthMessage(error.message);
     return;
@@ -784,42 +808,34 @@ async function initializeApp() {
     authScreen.style.display = "none";
     await loadData();
     await loadReferralData();
+    await checkAdminAccess();
   } else {
     authScreen.style.display = "flex";
   }
 
-  supabaseClient.auth.onAuthStateChange((event, session) => {
+  supabaseClient.auth.onAuthStateChange((event,session) => {
     setTimeout(async () => {
       if (session) {
         currentUser = session.user;
         authScreen.style.display = "none";
         await loadData();
         await loadReferralData();
+        await checkAdminAccess();
       } else if (event === "SIGNED_OUT") {
         currentUser = null;
         points = 0;
         history = [];
+        referralCode = "";
+        isAdmin = false;
+        document.getElementById("adminNavButton").style.display = "none";
         authScreen.style.display = "flex";
         updateDisplay();
       }
-    }, 0);
+    },0);
   });
 }
 
-// =====================================
-// COMING SOON
-// =====================================
-
-function comingSoon() {
-  showMessage("This feature is coming soon!");
-}
-
-// =====================================
-// START
-// =====================================
-
 initializeApp();
-
 </script>
 </body>
 </html>
