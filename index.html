@@ -106,15 +106,42 @@ a{color:#c6a1ff}
 
 <section id="wallet" class="page">
 <h2>My Wallet</h2>
+
 <div class="card">
 <h3>Available Points</h3>
 <div class="points" id="walletPoints">0</div>
-<p class="small">Your points are stored in your RewardRush account.</p>
+<p class="small">Your regular RewardRush activity points.</p>
 </div>
+
 <div class="card">
-<h3>Reward Target</h3>
-<p>Our planned redemption target is ₹400–₹500.</p>
-<p class="warning">This is a target, not a guaranteed payout.</p>
+<h3>Cloud Wallet</h3>
+<div class="points" id="cloudPointsBalance">0.00</div>
+<p class="small">Cloud points are separate from regular reward points and are not cash.</p>
+
+<p>Pending mirrored commissions</p>
+<div class="stat" id="cloudPendingPoints">0.00</div>
+
+<p>Available commission points</p>
+<div class="stat green" id="cloudAvailablePoints">0.00</div>
+
+<p>Reversed commissions</p>
+<div class="stat" id="cloudReversedPoints">0.00</div>
+
+<button class="full secondary" onclick="loadCloudWallet()">Refresh Cloud Wallet</button>
+<p id="cloudWalletMessage" class="small">Loading cloud wallet...</p>
+</div>
+
+<div class="card">
+<h3>Mirrored Commission History</h3>
+<div id="cloudCommissionHistory">
+<p class="small">Loading commission history...</p>
+</div>
+</div>
+
+<div class="card">
+<h3>Redemption Status</h3>
+<p class="warning">Cloud points are not withdrawable cash. Redemption is not active yet.</p>
+<p class="small">Only funded and approved commissions can become available cloud points.</p>
 </div>
 </section>
 
@@ -262,7 +289,7 @@ a{color:#c6a1ff}
 "use strict";
 
 const SUPABASE_URL="https://dxnguohrgcklvnjrkqti.supabase.co";
-const SUPABASE_KEY="sb_publishable_bgxRBEYQL5Pjhhaa79lXrg_fcnFv1rk";
+const SUPABASE_KEY="sb_publishable_bgxRBEYQL5Pjhhaa79lXrg_fcnV1rk";
 
 const supabaseClient=window.supabase
   ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
@@ -305,6 +332,7 @@ function showPage(page,button){
  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
  if(button)button.classList.add("active");
  if(page==="referrals")loadReferralData();
+ if(page==="wallet")loadCloudWallet();
  if(page==="admin"){
   loadAdminDashboard();
   loadCreatorUpi();
@@ -357,6 +385,70 @@ function updateDisplay(){
  updateDailyButtons();
 }
 
+// CLOUD WALLET
+
+async function loadCloudWallet(){
+ if(!currentUser||!supabaseClient)return;
+
+ const message=document.getElementById("cloudWalletMessage");
+ message.textContent="Loading cloud wallet...";
+
+ try{
+  const {data,error}=await supabaseClient.rpc("get_cloud_wallet_summary");
+  if(error)throw error;
+
+  const summary=data||{};
+  const formatPoints=value=>Number(value||0).toFixed(2);
+
+  document.getElementById("cloudPointsBalance").textContent=
+   formatPoints(summary.cloud_points_balance);
+
+  document.getElementById("cloudPendingPoints").textContent=
+   formatPoints(summary.pending_points);
+
+  document.getElementById("cloudAvailablePoints").textContent=
+   formatPoints(summary.available_commission_points);
+
+  document.getElementById("cloudReversedPoints").textContent=
+   formatPoints(summary.reversed_points);
+
+  const result=await supabaseClient
+   .from("cloud_wallet_commissions")
+   .select("commission_level,commission_rate,base_points,commission_points,status,created_at")
+   .eq("beneficiary_user_id",currentUser.id)
+   .order("created_at",{ascending:false})
+   .limit(50);
+
+  if(result.error)throw result.error;
+
+  const box=document.getElementById("cloudCommissionHistory");
+
+  if(!result.data||!result.data.length){
+   box.innerHTML='<p class="small">No mirrored commissions yet.</p>';
+  }else{
+   box.innerHTML=result.data.map(item=>`
+    <div class="history-item">
+     <strong>${escapeHTML(item.commission_level.replace("_"," ").toUpperCase())}</strong>
+     <div class="green">+${formatPoints(item.commission_points)} cloud points</div>
+     <div class="small">
+      Rate: ${formatPoints(item.commission_rate)}%
+      • Base: ${Number(item.base_points)} points
+     </div>
+     <div class="small">Status: ${escapeHTML(item.status)}</div>
+     <div class="small">${escapeHTML(new Date(item.created_at).toLocaleString())}</div>
+    </div>
+   `).join("");
+  }
+
+  message.textContent="Cloud wallet updated.";
+ }catch(error){
+  console.error("Cloud wallet error:",error);
+  message.textContent="Cloud wallet could not load: "+error.message;
+ }
+}
+
+// DAILY REWARDS
+
 function claimedToday(activity){
  const today=new Date().toISOString().slice(0,10);
  return history.some(item=>
@@ -394,6 +486,7 @@ async function claimReward(activity,answer=null){
   if(error)throw error;
   if(!data||!data.success)throw new Error("Reward could not be confirmed.");
   await loadData();
+  await loadCloudWallet();
   showMessage("Congratulations! You earned "+data.points_awarded+" points.");
   success=true;
  }catch(error){
@@ -422,6 +515,8 @@ async function answerQuiz(answer){
   ?"Your quiz reward was credited."
   :"Your quiz reward was not credited. Please try again.";
 }
+
+// REFERRALS
 
 async function copyReferralCode(){
  if(!referralCode)return showMessage("Referral code unavailable.");
@@ -489,6 +584,8 @@ async function loadReferralData(){
   showMessage("Could not load referral data: "+error.message);
  }
 }
+
+// ADMIN ACCESS
 
 async function checkAdminAccess(){
  const button=document.getElementById("adminNavButton");
@@ -749,6 +846,7 @@ async function initializeApp(){
   currentUser=data.session.user;
   authScreen.style.display="none";
   await loadData();
+  await loadCloudWallet();
   await loadReferralData();
   await checkAdminAccess();
  }else{
@@ -761,6 +859,7 @@ async function initializeApp(){
     currentUser=session.user;
     authScreen.style.display="none";
     await loadData();
+    await loadCloudWallet();
     await loadReferralData();
     await checkAdminAccess();
    }else if(event==="SIGNED_OUT"){
@@ -771,6 +870,13 @@ async function initializeApp(){
     isAdmin=false;
     document.getElementById("adminNavButton").style.display="none";
     authScreen.style.display="flex";
+    document.getElementById("cloudPointsBalance").textContent="0.00";
+    document.getElementById("cloudPendingPoints").textContent="0.00";
+    document.getElementById("cloudAvailablePoints").textContent="0.00";
+    document.getElementById("cloudReversedPoints").textContent="0.00";
+    document.getElementById("cloudCommissionHistory").innerHTML=
+     '<p class="small">Log in to view your cloud commission history.</p>';
+    document.getElementById("cloudWalletMessage").textContent="";
     updateDisplay();
    }
   },0);
