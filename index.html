@@ -299,5 +299,18 @@ async function remind(){
 
 show("home");
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://dxnguohrgcklvnjrkqti.supabase.co";
+const SUPABASE_KEY = "sb_publishable_bgxRBEYQL5Pjhhaa79lXrg_fcnFv1rk";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("RewardRush Supabase connected!");
+</script>
+
 </body>
 </html>
