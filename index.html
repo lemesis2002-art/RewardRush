@@ -312,5 +312,172 @@ const supabaseClient = window.supabase.createClient(
 console.log("RewardRush Supabase connected!");
 </script>
 
+
+<style>
+#rr-auth {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#10101a;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+#rr-auth .auth-card {
+  width:100%;
+  max-width:400px;
+  background:#211e35;
+  padding:25px;
+  border-radius:20px;
+}
+#rr-auth input {
+  display:block;
+  width:100%;
+  padding:14px;
+  margin:12px 0;
+  border:1px solid #554476;
+  border-radius:9px;
+  background:#10101a;
+  color:white;
+}
+#rr-auth button {width:100%;margin-top:10px}
+#rr-auth .auth-secondary {background:#393052}
+#rr-auth-message {font-size:13px;color:#b99aff}
+</style>
+
+<div id="rr-auth">
+ <div class="auth-card">
+  <h1>🎮 RewardRush</h1>
+  <h3 id="rr-auth-title">Create your account</h3>
+  <p class="small">Join RewardRush and start earning points!</p>
+
+  <form id="rr-auth-form">
+   <input id="rr-email" type="email"
+    placeholder="Email address" required>
+
+   <input id="rr-password" type="password"
+    placeholder="Password (minimum 6 characters)"
+    minlength="6" required>
+
+   <button type="submit" id="rr-submit">
+    Create account
+   </button>
+  </form>
+
+  <button class="auth-secondary" id="rr-toggle">
+   Already have an account? Login
+  </button>
+
+  <button class="auth-secondary" id="rr-reset">
+   Forgot password?
+  </button>
+
+  <p id="rr-auth-message"></p>
+ </div>
+</div>
+
+<script>
+(function(){
+ const panel=document.getElementById("rr-auth");
+ const form=document.getElementById("rr-auth-form");
+ const title=document.getElementById("rr-auth-title");
+ const submit=document.getElementById("rr-submit");
+ const message=document.getElementById("rr-auth-message");
+ const toggle=document.getElementById("rr-toggle");
+ const reset=document.getElementById("rr-reset");
+
+ let loginMode=false;
+
+ toggle.onclick=function(){
+  loginMode=!loginMode;
+  title.textContent=loginMode?"Welcome back":"Create your account";
+  submit.textContent=loginMode?"Login":"Create account";
+  toggle.textContent=loginMode?
+   "New here? Create account":
+   "Already have an account? Login";
+  message.textContent="";
+ };
+
+ form.onsubmit=async function(e){
+  e.preventDefault();
+
+  const email=document.getElementById("rr-email").value.trim();
+  const password=document.getElementById("rr-password").value;
+
+  submit.disabled=true;
+  message.textContent="Please wait...";
+
+  try{
+   let result;
+
+   if(loginMode){
+    result=await supabaseClient.auth.signInWithPassword({
+     email,password
+    });
+   }else{
+    result=await supabaseClient.auth.signUp({
+     email,
+     password,
+     options:{
+      emailRedirectTo:
+       "https://lemesis2002-art.github.io/RewardRush/"
+     }
+    });
+   }
+
+   if(result.error) throw result.error;
+
+   if(!loginMode && !result.data.session){
+    message.textContent=
+     "Account created! Check your email to confirm registration.";
+   }else{
+    message.textContent="Login successful!";
+    panel.style.display="none";
+   }
+
+  }catch(error){
+   message.textContent=error.message;
+  }finally{
+   submit.disabled=false;
+  }
+ };
+
+ reset.onclick=async function(){
+  const email=document.getElementById("rr-email").value.trim();
+
+  if(!email){
+   message.textContent="Enter your email address first.";
+   return;
+  }
+
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(
+   email,
+   {
+    redirectTo:"https://lemesis2002-art.github.io/RewardRush/"
+   }
+  );
+
+  message.textContent=error?
+   error.message:"Password reset email requested.";
+ };
+
+ supabaseClient.auth.getSession().then(({data,error})=>{
+  if(error){
+   message.textContent=error.message;
+   return;
+  }
+  if(data.session){
+   panel.style.display="none";
+  }
+ });
+
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  if(session){
+   panel.style.display="none";
+  }
+ });
+})();
+</script>
 </body>
 </html>
