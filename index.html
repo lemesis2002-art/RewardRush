@@ -106,38 +106,30 @@ a{color:#c6a1ff}
 
 <section id="wallet" class="page">
 <h2>My Wallet</h2>
-
 <div class="card">
 <h3>Available Points</h3>
 <div class="points" id="walletPoints">0</div>
 <p class="small">Your regular RewardRush activity points.</p>
 </div>
-
 <div class="card">
 <h3>Cloud Wallet</h3>
 <div class="points" id="cloudPointsBalance">0.00</div>
 <p class="small">Cloud points are separate from regular reward points and are not cash.</p>
-
 <p>Pending mirrored commissions</p>
 <div class="stat" id="cloudPendingPoints">0.00</div>
-
 <p>Available commission points</p>
 <div class="stat green" id="cloudAvailablePoints">0.00</div>
-
 <p>Reversed commissions</p>
 <div class="stat" id="cloudReversedPoints">0.00</div>
-
 <button class="full secondary" onclick="loadCloudWallet()">Refresh Cloud Wallet</button>
 <p id="cloudWalletMessage" class="small">Loading cloud wallet...</p>
 </div>
-
 <div class="card">
 <h3>Mirrored Commission History</h3>
 <div id="cloudCommissionHistory">
 <p class="small">Loading commission history...</p>
 </div>
 </div>
-
 <div class="card">
 <h3>Redemption Status</h3>
 <p class="warning">Cloud points are not withdrawable cash. Redemption is not active yet.</p>
@@ -205,14 +197,12 @@ a{color:#c6a1ff}
 
 <section id="admin" class="page">
 <h2>Admin Dashboard</h2>
-
 <div class="card">
 <h3>Administrator Access</h3>
 <p class="small">Private RewardRush management dashboard.</p>
 <button class="full secondary" onclick="loadAdminDashboard()">Refresh Dashboard</button>
 <p id="adminMessage" class="small"></p>
 </div>
-
 <div class="card">
 <h3>Users Overview</h3>
 <p>Users loaded (latest 100)</p>
@@ -220,27 +210,22 @@ a{color:#c6a1ff}
 <p>Points in listed users</p>
 <div class="stat" id="adminPointsTotal">0</div>
 </div>
-
 <div class="card">
 <h3>Registered Users</h3>
 <div id="adminUsers" class="table-wrap">Loading...</div>
 </div>
-
 <div class="card">
 <h3>Latest Transactions</h3>
 <div id="adminTransactions" class="table-wrap">Loading...</div>
 </div>
-
 <div class="card">
 <h3>Creator Commissions</h3>
 <div id="adminCommissions" class="table-wrap">Loading...</div>
 </div>
-
 <div class="card">
 <h3>Reward Claims</h3>
 <div id="adminClaims" class="table-wrap">Loading...</div>
 </div>
-
 <div class="card">
 <h3>My Creator Payment Details</h3>
 <p class="small">Your private commission receiving details.</p>
@@ -250,7 +235,6 @@ a{color:#c6a1ff}
 <p id="upiMessage" class="small"></p>
 <p class="small">Only your administrator account can access this section. Your UPI ID is stored in the private Supabase table, not in the public website code.</p>
 </div>
-
 <div class="card">
 <h3>Commission Payment Tracking</h3>
 <p class="small">Commission payments must be verified against actual receipts. This dashboard does not send payments automatically.</p>
@@ -288,8 +272,9 @@ a{color:#c6a1ff}
 <script>
 "use strict";
 
+/* UPDATED SUPABASE CONFIGURATION */
 const SUPABASE_URL="https://dxnguohrgcklvnjrkqti.supabase.co";
-const SUPABASE_KEY="sb_publishable_bgxRBEYQL5Pjhhaa79lXrg_fcnV1rk";
+const SUPABASE_KEY="sb_publishable_FRuhvfJJ3DnPLMMUDGrpRA_8AB0Y3Xo";
 
 const supabaseClient=window.supabase
   ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY)
